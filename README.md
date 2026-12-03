@@ -32,10 +32,22 @@ Hello,
 World!
 ```
 
+It also supports numbers:
+
+```text
+print(2)
+```
+
+Output:
+
+```text
+2
+```
+
 The Brainfuck implementation is:
 
 ```text
-,[>,]<[<]>>>>>>>>[>]<[-]<[-]<[<]>>>>>>>>[.>]
+,[>,]<[<]>[----------------------------------------[++++++++++++++++++++++++++++++++++++++++>----------------------------------------]]>[>]<[-]<[<]>----------------------------------[++++++++++++++++++++++++++++++++++------------------------------------------------[<+>-[<+>-[<+>-[<+>-[<+>-[<+>-[<+>-[<+>-[<+>-[<[-]>[-]]]]]]]]]]]<[++++++++++++++++++++++++++++++++++++++++++++++++[.>]]>[[-]]<]>[>[>]<[-]<<[<]>>[.>]]
 ```
 
 ## How It Works
@@ -54,7 +66,7 @@ is converted into Brainfuck code that processes the characters and prints them u
 
 PyBrainfuck is currently in development.
 
-More features are planned, including numbers, variables, arithmetic operations, and additional `print()` functionality.
+More features are planned, including variables, arithmetic operations, and additional `print()` functionality.
 
 ## License
 
