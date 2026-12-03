@@ -4,6 +4,8 @@ PyBrainfuck is a programming language inspired by Brainfuck.
 
 It provides a simpler syntax while still using Brainfuck code internally.
 
+***PyBrainfuck*** — Write once, run anywhere. 🌎
+
 ## Hello World
 
 PyBrainfuck supports:
