@@ -80,16 +80,21 @@ permalink: /
     .example { overflow: hidden; border: 1px solid var(--line); border-radius: 13px; background: #0c120e; }
     .example-head { display: flex; align-items: center; justify-content: space-between; padding: 12px 16px; color: var(--muted); border-bottom: 1px solid var(--line); font-size: .8rem; }
     .example pre { padding: 17px 19px; font-size: .9rem; }
+    
+    /* Estilos de CodeMirror para output.bf */
     .bf-output { margin-top: 22px; }
-    .bf-output pre {
-      white-space: pre-wrap;
-      word-break: break-all;
+    .bf-output .cm-editor {
+      max-height: 260px;
+      font-size: .86rem;
       line-height: 1.65;
-      font-size: .84rem;
-      color: var(--green-soft);
-      max-height: 240px;
+    }
+    .bf-output .cm-scroller {
       overflow-y: auto;
     }
+    .bf-output .cm-line {
+      word-break: break-all;
+    }
+
     .copy { cursor: pointer; border: 1px solid var(--line); color: var(--muted); background: transparent; border-radius: 6px; padding: 4px 8px; font: .72rem var(--sans); transition: .15s ease; }
     .copy:hover { color: var(--green); border-color: var(--green); }
     .flow { display: flex; align-items: center; justify-content: center; gap: 12px; flex-wrap: wrap; padding: 28px; border: 1px solid var(--line); background: #0d140f; border-radius: 14px; }
@@ -192,7 +197,8 @@ permalink: /
             <span>Generated Brainfuck output (<code>output.bf</code>)</span>
             <button class="copy" id="copy-bf">Copy Brainfuck</button>
           </div>
-          <pre id="bf-code">>,[>,]<[<]>[----------------------------------------[++++++++++++++++++++++++++++++++++++++++>----------------------------------------]]>[>]<[-]<[<]><+>----------------------------------[-----[<-><+>------[<->+++++++++++++++++++++++++++++++++++++++++++++------------------------------------------------[<+>-[<+>-[<+>-[<+>-[<+>-[<+>-[<+>-[<+>-[<+>-[<[-]>[-]]]]]]]]]]]<[>>-------------------------------------[-----[-[--[--[+[[-]<<++++++++++++++++++++++++++++++++++++++++++++++++.[-]>[.[-]>]<<<[<]>[>]>]>[<<<++++++++++++++++++++++++++++++++++++++++++++++++.[-]>>++++++++++++++++++++++++++++++++++++++++++++++.[-]>[.[-]>]<<<[<]>[>]>]]>[------------------------------------------------[-<+>]<<<[>>[-<+<[>>>>+<<<<-]>>>>>+<[-[<<<<+>>>>-]>[-]<]<<]<[->+<]>>>><<+>>[-[<<->>]]<<<<<]>>[-]>[-<<<+>>>]<<<++++++++++++++++++++++++++++++++++++++++++++++++.[-]>>>>[-]<<<[<]>[>]>]]>[------------------------------------------------[-<<<->>>]<<<++++++++++++++++++++++++++++++++++++++++++++++++.[-]>>>>[-]<<<[<]>[>]>]]>[------------------------------------------------[-<<<+>>>]<<<++++++++++++++++++++++++++++++++++++++++++++++++.[-]>>>>[-]<<<[<]>[>]>]]>[------------------------------------------------<<<[->+<]>>>[-<<[-<+>>+<]>[-<+>]>]<<[-]<++++++++++++++++++++++++++++++++++++++++++++++++.[-]>>>>[-]<<<[<]>[>]>]]>[------------------------------------------------[-<+>]<<<[>>>[-]<<<[->>>+>+<<<<]>>>>[-<<<<+>>>>]<<<<>>[-<+<[>>>>+<<<<-]>>>>>[-]+<[-[<<<<+>>>>-]>[-]<]<<]<[->+<]>>>+>[[-]<[-]>]<[-<[-]>]<<<<]>>[-]>[-<<<+>>>]<<<++++++++++++++++++++++++++++++++++++++++++++++++.[-]>>>>[-]<<<[<]>[>]>]]]<[[-]>>------------------------------------------------[<<+>>-[<<+>>-[<<+>>-[<<+>>-[<<+>>-[<<+>>-[<<+>>-[<<+>>-[<<+>>-[<<[-]>>[-]]]]]]]]]]]<<[>+++++++++++++++++++++++++++++++++++++++++++++.[-]<++++++++++++++++++++++++++++++++++++++++++++++++.[-]>>[.[-]>]<<<[<]>[>]]]>]]<[[-]>>[>]<[-]<<[<]>[.>]]</pre>
+          <!-- CodeMirror monta aquí el visor con resaltado -->
+          <div id="bf-code"></div>
         </article>
 
         <span class="status">Project in development · Check the repository for its current status</span>
@@ -212,12 +218,70 @@ permalink: /
   </main>
 
   <footer><div class="wrap"><span>PyBrainfuck — Write once, run Python</span><span>Made for exploring programming.</span></div></footer>
-  <script>
+
+  <script type="module">
+    import { EditorState } from "https://esm.sh/@codemirror/state@6";
+    import { EditorView } from "https://esm.sh/@codemirror/view@6";
+    import { StreamLanguage, syntaxHighlighting, HighlightStyle } from "https://esm.sh/@codemirror/language@6";
+    import { tags } from "https://esm.sh/@lezer/highlight@1";
+
+    const bfSource = `>,[>,]<[<]>[----------------------------------------[++++++++++++++++++++++++++++++++++++++++>----------------------------------------]]>[>]<[-]<[<]><+>----------------------------------[-----[<-><+>------[<->+++++++++++++++++++++++++++++++++++++++++++++------------------------------------------------[<+>-[<+>-[<+>-[<+>-[<+>-[<+>-[<+>-[<+>-[<+>-[<[-]>[-]]]]]]]]]]]<[>>-------------------------------------[-----[-[--[--[+[[-]<<++++++++++++++++++++++++++++++++++++++++++++++++.[-]>[.[-]>]<<<[<]>[>]>]>[<<<++++++++++++++++++++++++++++++++++++++++++++++++.[-]>>++++++++++++++++++++++++++++++++++++++++++++++.[-]>[.[-]>]<<<[<]>[>]>]]>[------------------------------------------------[-<+>]<<<[>>[-<+<[>>>>+<<<<-]>>>>>+<[-[<<<<+>>>>-]>[-]<]<<]<[->+<]>>>><<+>>[-[<<->>]]<<<<<]>>[-]>[-<<<+>>>]<<<++++++++++++++++++++++++++++++++++++++++++++++++.[-]>>>>[-]<<<[<]>[>]>]]>[------------------------------------------------[-<<<->>>]<<<++++++++++++++++++++++++++++++++++++++++++++++++.[-]>>>>[-]<<<[<]>[>]>]]>[------------------------------------------------[-<<<+>>>]<<<++++++++++++++++++++++++++++++++++++++++++++++++.[-]>>>>[-]<<<[<]>[>]>]]>[------------------------------------------------<<<[->+<]>>>[-<<[-<+>>+<]>[-<+>]>]<<[-]<++++++++++++++++++++++++++++++++++++++++++++++++.[-]>>>>[-]<<<[<]>[>]>]]>[------------------------------------------------[-<+>]<<<[>>>[-]<<<[->>>+>+<<<<]>>>>[-<<<<+>>>>]<<<<>>[-<+<[>>>>+<<<<-]>>>>>[-]+<[-[<<<<+>>>>-]>[-]<]<<]<[->+<]>>>+>[[-]<[-]>]<[-<[-]>]<<<<]>>[-]>[-<<<+>>>]<<<++++++++++++++++++++++++++++++++++++++++++++++++.[-]>>>>[-]<<<[<]>[>]>]]]<[[-]>>------------------------------------------------[<<+>>-[<<+>>-[<<+>>-[<<+>>-[<<+>>-[<<+>>-[<<+>>-[<<+>>-[<<+>>-[<<[-]>>[-]]]]]]]]]]]<<[>+++++++++++++++++++++++++++++++++++++++++++++.[-]<++++++++++++++++++++++++++++++++++++++++++++++++.[-]>>[.[-]>]<<<[<]>[>]]]>]]<[[-]>>[>]<[-]<<[<]>[.>]]`;
+
+    const brainfuckLanguage = StreamLanguage.define({
+      token(stream) {
+        const ch = stream.next();
+        if (ch === "+" || ch === "-") return "operator";
+        if (ch === "<" || ch === ">") return "keyword";
+        if (ch === "[" || ch === "]") return "bracket";
+        if (ch === "." || ch === ",") return "string";
+        return "comment";
+      }
+    });
+
+    const pybfHighlightStyle = HighlightStyle.define([
+      { tag: tags.operator, color: "#82e6ae" },
+      { tag: tags.keyword,  color: "#8bd5ff", fontWeight: "bold" },
+      { tag: tags.bracket,  color: "#c792ea", fontWeight: "bold" },
+      { tag: tags.string,   color: "#f4c77b", fontWeight: "bold" },
+      { tag: tags.comment,  color: "#718579", fontStyle: "italic" }
+    ]);
+
+    const pybfTheme = EditorView.theme({
+      "&": {
+        backgroundColor: "#0c120e",
+        color: "#dcebe0",
+        fontFamily: "var(--mono)"
+      },
+      ".cm-content": {
+        padding: "17px 19px"
+      },
+      "&.cm-focused": {
+        outline: "none"
+      },
+      ".cm-selectionBackground, ::selection": {
+        backgroundColor: "#00e68a28 !important"
+      }
+    }, { dark: true });
+
+    const bfEditor = new EditorView({
+      state: EditorState.create({
+        doc: bfSource,
+        extensions: [
+          EditorView.lineWrapping,
+          EditorState.readOnly.of(true),
+          brainfuckLanguage,
+          syntaxHighlighting(pybfHighlightStyle),
+          pybfTheme
+        ]
+      }),
+      parent: document.getElementById("bf-code")
+    });
+
     document.querySelectorAll('.copy').forEach(button => {
       button.addEventListener('click', async () => {
         const original = button.textContent;
         const textToCopy = button.id === 'copy-bf'
-          ? document.getElementById('bf-code').textContent
+          ? bfEditor.state.doc.toString()
           : button.dataset.copy;
         try {
           await navigator.clipboard.writeText(textToCopy);
