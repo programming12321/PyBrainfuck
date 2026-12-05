@@ -1,0 +1,233 @@
+---
+layout: null
+title: "PyBrainfuck — Write once, run Python"
+permalink: /Python-in-Brainfuck/
+---
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0b0f0d">
+  <meta name="description" content="PyBrainfuck — Write once, run Python. A Python-inspired language that translates simple syntax into Brainfuck.">
+  <title>PyBrainfuck — Write once, run Python</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #090d0b;
+      --panel: #101713;
+      --panel-2: #141e18;
+      --line: #26372d;
+      --text: #edf7ef;
+      --muted: #9aaca0;
+      --green: #00e68a;
+      --green-soft: #8bffc5;
+      --mono: "Cascadia Code", "SFMono-Regular", Consolas, monospace;
+      --sans: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      background: radial-gradient(ellipse at 50% -20%, #153322 0, transparent 42%), var(--bg);
+      color: var(--text);
+      font-family: var(--sans);
+      line-height: 1.6;
+    }
+    a { color: inherit; text-decoration: none; }
+    .wrap { width: min(1080px, calc(100% - 40px)); margin: auto; }
+    header {
+      position: sticky; top: 0; z-index: 5;
+      background: rgba(9, 13, 11, .82); backdrop-filter: blur(16px);
+      border-bottom: 1px solid rgba(75, 112, 87, .22);
+    }
+    nav { min-height: 68px; display: flex; align-items: center; justify-content: space-between; gap: 20px; }
+    .brand { display: flex; align-items: center; gap: 11px; font-weight: 800; letter-spacing: -.04em; font-size: 1.12rem; }
+    .logo { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 10px; color: #06130b; background: var(--green); font: 900 18px var(--mono); box-shadow: 0 0 24px #00e68a35; }
+    .navlinks { display: flex; gap: 25px; align-items: center; color: var(--muted); font-size: .9rem; }
+    .navlinks a:hover { color: var(--green-soft); }
+    .github { border: 1px solid var(--line); border-radius: 9px; padding: 8px 13px; color: var(--text); }
+    .github:hover { border-color: var(--green); color: var(--green-soft); }
+    .hero { padding: 100px 0 76px; text-align: center; }
+    .eyebrow { display: inline-flex; align-items: center; gap: 8px; color: var(--green-soft); border: 1px solid #00e68a3d; background: #00e68a0c; padding: 6px 12px; border-radius: 99px; font-size: .78rem; font-weight: 700; letter-spacing: .07em; text-transform: uppercase; }
+    .dot { width: 7px; height: 7px; background: var(--green); border-radius: 50%; box-shadow: 0 0 10px var(--green); }
+    h1 { font-size: clamp(3.1rem, 8vw, 6.3rem); line-height: .98; letter-spacing: -.075em; margin: 24px 0 20px; }
+    h1 span { color: var(--green); }
+    .tagline { color: var(--green-soft); font: 700 1.15rem var(--mono); margin-bottom: 12px; letter-spacing: -.02em; }
+    .hero p { max-width: 650px; margin: 0 auto; color: var(--muted); font-size: clamp(1rem, 2vw, 1.2rem); }
+    .actions { display: flex; justify-content: center; flex-wrap: wrap; gap: 12px; margin-top: 32px; }
+    .btn { display: inline-flex; align-items: center; justify-content: center; gap: 9px; padding: 12px 18px; border-radius: 10px; font-weight: 750; font-size: .93rem; transition: .2s ease; }
+    .btn-primary { background: var(--green); color: #041109; box-shadow: 0 8px 30px #00e68a24; }
+    .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 10px 35px #00e68a45; }
+    .btn-secondary { border: 1px solid var(--line); background: #ffffff06; }
+    .btn-secondary:hover { border-color: var(--green); }
+    .code-window { max-width: 720px; margin: 58px auto 0; text-align: left; overflow: hidden; border: 1px solid #304438; border-radius: 15px; background: #0b100d; box-shadow: 0 25px 90px #0008, 0 0 55px #00e68a0c; }
+    .window-top { height: 43px; display: flex; align-items: center; gap: 7px; padding: 0 15px; border-bottom: 1px solid #26372d; color: #718579; font: .75rem var(--mono); }
+    .traffic { width: 9px; height: 9px; border-radius: 50%; background: #405347; }
+    .window-title { margin-left: auto; }
+    pre { margin: 0; padding: 24px 28px; overflow-x: auto; font: .98rem/1.9 var(--mono); color: #dcebe0; }
+    .kw { color: #c792ea; } .fn { color: #82e6ae; } .str { color: #f4c77b; } .num { color: #8bd5ff; } .comment { color: #718579; }
+    .section { padding: 78px 0; border-top: 1px solid #26372d80; }
+    .section-head { max-width: 650px; margin-bottom: 32px; }
+    .kicker { color: var(--green); font: 700 .75rem var(--mono); text-transform: uppercase; letter-spacing: .12em; }
+    h2 { font-size: clamp(2rem, 4vw, 3rem); letter-spacing: -.055em; line-height: 1.1; margin: 10px 0 12px; }
+    .section-head p, .card p { color: var(--muted); margin: 0; }
+    .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 15px; }
+    .card { padding: 23px; border: 1px solid var(--line); background: linear-gradient(145deg, #142019, #0e1410); border-radius: 14px; }
+    .card-icon { display: grid; place-items: center; width: 38px; height: 38px; margin-bottom: 16px; border-radius: 10px; background: #00e68a12; color: var(--green); font: 1.1rem var(--mono); }
+    h3 { margin: 0 0 8px; font-size: 1.05rem; }
+    .examples { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; }
+    .example { overflow: hidden; border: 1px solid var(--line); border-radius: 13px; background: #0c120e; }
+    .example-head { display: flex; align-items: center; justify-content: space-between; padding: 12px 16px; color: var(--muted); border-bottom: 1px solid var(--line); font-size: .8rem; }
+    .example pre { padding: 17px 19px; font-size: .9rem; }
+    .bf-output { margin-top: 22px; }
+    .bf-output pre {
+      white-space: pre-wrap;
+      word-break: break-all;
+      line-height: 1.65;
+      font-size: .84rem;
+      color: var(--green-soft);
+      max-height: 240px;
+      overflow-y: auto;
+    }
+    .copy { cursor: pointer; border: 1px solid var(--line); color: var(--muted); background: transparent; border-radius: 6px; padding: 4px 8px; font: .72rem var(--sans); transition: .15s ease; }
+    .copy:hover { color: var(--green); border-color: var(--green); }
+    .flow { display: flex; align-items: center; justify-content: center; gap: 12px; flex-wrap: wrap; padding: 28px; border: 1px solid var(--line); background: #0d140f; border-radius: 14px; }
+    .flow-item { padding: 13px 18px; border: 1px solid #31513d; background: #132219; border-radius: 9px; font: .9rem var(--mono); }
+    .arrow { color: var(--green); font-size: 1.3rem; }
+    .status { display: inline-block; margin-top: 17px; padding: 5px 10px; border-radius: 7px; background: #e8b84b12; color: #f0c978; border: 1px solid #e8b84b35; font-size: .8rem; }
+    .cta { text-align: center; padding: 55px 25px; border: 1px solid #31513d; border-radius: 17px; background: radial-gradient(ellipse at top, #123421, #0e1711 70%); }
+    .cta p { max-width: 520px; margin: 0 auto; color: var(--muted); }
+    footer { padding: 27px 0; border-top: 1px solid #26372d80; color: #718579; font-size: .82rem; }
+    footer .wrap { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+    @media (max-width: 720px) {
+      .navlinks { gap: 13px; font-size: .8rem; }
+      .navlinks a:not(.github) { display: none; }
+      .hero { padding: 76px 0 60px; }
+      .grid { grid-template-columns: 1fr; }
+      .examples { grid-template-columns: 1fr; }
+      .section { padding: 60px 0; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <nav class="wrap" aria-label="Main navigation">
+      <a class="brand" href="#inicio"><span class="logo">Py</span> PyBrainfuck</a>
+      <div class="navlinks">
+        <a href="#acerca">About</a>
+        <a href="#ejemplos">Examples</a>
+        <a href="#funciona">How it works</a>
+        <a class="github" href="https://github.com/programming12321/Python-in-Brainfuck" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+      </div>
+    </nav>
+  </header>
+
+  <main>
+    <section class="hero wrap" id="inicio">
+      <span class="eyebrow"><span class="dot"></span> Write once, run Python</span>
+      <h1>Python-like syntax.<br><span>Brainfuck</span> underneath.</h1>
+      <div class="tagline">PyBrainfuck — Write once, run Python</div>
+      <p>Meet PyBrainfuck: a Python-inspired language that aims to make writing programs easier and translate them into Brainfuck instructions.</p>
+      <div class="actions">
+        <a class="btn btn-primary" href="#ejemplos">Explore examples <span>↓</span></a>
+        <a class="btn btn-secondary" href="https://github.com/programming12321/Python-in-Brainfuck" target="_blank" rel="noopener noreferrer">View repository ↗</a>
+      </div>
+      <div class="code-window" aria-label="PyBrainfuck code example">
+        <div class="window-top"><span class="traffic"></span><span class="traffic"></span><span class="traffic"></span><span class="window-title">hello.pybf</span></div>
+        <pre><span class="comment"># Your first program</span>
+<span class="fn">print</span>(<span class="str">"Hello World!"</span>)
+
+<span class="comment"># You can also work with numbers</span>
+<span class="fn">print</span>(<span class="num">2</span> + <span class="num">3</span>)</pre>
+      </div>
+    </section>
+
+    <section class="section" id="acerca">
+      <div class="wrap">
+        <div class="section-head">
+          <span class="kicker">01 / About the project</span>
+          <h2>A more familiar syntax for Brainfuck.</h2>
+          <p>PyBrainfuck combines Python-inspired syntax with the idea of generating Brainfuck code internally. It is an experimental project exploring another way to program.</p>
+        </div>
+        <div class="grid">
+          <article class="card"><div class="card-icon">&gt;_</div><h3>Python-inspired</h3><p>It uses familiar expressions, such as calls to <code>print()</code>, text strings and arithmetic operations.</p></article>
+          <article class="card"><div class="card-icon">[ ]</div><h3>Brainfuck under the hood</h3><p>PyBrainfuck syntax is translated into Brainfuck instructions.</p></article>
+          <article class="card"><div class="card-icon">✳</div><h3>In development</h3><p>The project is evolving. Its repository is the place to follow changes and new features.</p></article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="ejemplos">
+      <div class="wrap">
+        <div class="section-head">
+          <span class="kicker">02 / Examples</span>
+          <h2>This is how you write PyBrainfuck.</h2>
+          <p>Here are some examples of the syntax featured in the project.</p>
+        </div>
+        <div class="examples">
+          <article class="example"><div class="example-head"><span>Text</span><button class="copy" data-copy='print("Hello World!")'>Copy</button></div><pre><span class="fn">print</span>(<span class="str">"Hello World!"</span>)</pre></article>
+          <article class="example"><div class="example-head"><span>Operations</span><button class="copy" data-copy="print(2+3)">Copy</button></div><pre><span class="fn">print</span>(<span class="num">2</span> + <span class="num">3</span>)</pre></article>
+          <article class="example"><div class="example-head"><span>Decimal numbers</span><button class="copy" data-copy="print(3.14)">Copy</button></div><pre><span class="fn">print</span>(<span class="num">3.14</span>)</pre></article>
+          <article class="example"><div class="example-head"><span>Single-quoted strings</span><button class="copy" data-copy="print('Hello')">Copy</button></div><pre><span class="fn">print</span>(<span class="str">'Hello'</span>)</pre></article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="funciona">
+      <div class="wrap">
+        <div class="section-head">
+          <span class="kicker">03 / Concept</span>
+          <h2>From a simple idea to Brainfuck.</h2>
+          <p>PyBrainfuck acts as a syntax layer: you write an instruction in its language, and the project converts it into Brainfuck operations.</p>
+        </div>
+        <div class="flow" aria-label="Flujo conceptual de PyBrainfuck">
+          <span class="flow-item">PyBrainfuck code</span><span class="arrow">→</span>
+          <span class="flow-item">Translation</span><span class="arrow">→</span>
+          <span class="flow-item">Brainfuck code</span>
+        </div>
+
+        <article class="example bf-output" aria-label="Generated Brainfuck output">
+          <div class="example-head">
+            <span>Generated Brainfuck output (<code>output.bf</code>)</span>
+            <button class="copy" id="copy-bf">Copy Brainfuck</button>
+          </div>
+          <pre id="bf-code">>,[>,]<[<]>[----------------------------------------[++++++++++++++++++++++++++++++++++++++++>----------------------------------------]]>[>]<[-]<[<]><+>----------------------------------[-----[<-><+>------[<->+++++++++++++++++++++++++++++++++++++++++++++------------------------------------------------[<+>-[<+>-[<+>-[<+>-[<+>-[<+>-[<+>-[<+>-[<+>-[<[-]>[-]]]]]]]]]]]<[>>-------------------------------------[-----[-[--[--[+[+++++++++++++++++++++++++++++++++++++++++++++++<<++++++++++++++++++++++++++++++++++++++++++++++++[.[-]>]<<<[<]>[>]>]>[<<<++++++++++++++++++++++++++++++++++++++++++++++++.[-]>>++++++++++++++++++++++++++++++++++++++++++++++.[-]>[.[-]>]<<<[<]>[>]>]]>[------------------------------------------------[-<+>]<<<[>>[-<+<[>>>>+<<<<-]>>>>>+<[-[<<<<+>>>>-]>[-]<]<<]<[->+<]>>>><<+>>[-[<<->>]]<<<<<]>>[-]>[-<<<+>>>]<<<++++++++++++++++++++++++++++++++++++++++++++++++.[-]>>>>[-]<<<[<]>[>]>]]>[------------------------------------------------[-<<<->>>]<<<++++++++++++++++++++++++++++++++++++++++++++++++.[-]>>>>[-]<<<[<]>[>]>]]>[------------------------------------------------[-<<<+>>>]<<<++++++++++++++++++++++++++++++++++++++++++++++++.[-]>>>>[-]<<<[<]>[>]>]]>[------------------------------------------------<<<[->+<]>>>[-<<[-<+>>+<]>[-<+>]>]<<[-]<++++++++++++++++++++++++++++++++++++++++++++++++.[-]>>>>[-]<<<[<]>[>]>]]>[------------------------------------------------[-<+>]<<<[>>>[-]<<<[->>>+>+<<<<]>>>>[-<<<<+>>>>]<<<<>>[-<+<[>>>>+<<<<-]>>>>>[-]+<[-[<<<<+>>>>-]>[-]<]<<]<[->+<]>>>+>[[-]<[-]>]<[-<[-]>]<<<<]>>[-]>[-<<<+>>>]<<<++++++++++++++++++++++++++++++++++++++++++++++++.[-]>>>>[-]<<<[<]>[>]>]]]<[[-]>>------------------------------------------------[<<+>>-[<<+>>-[<<+>>-[<<+>>-[<<+>>-[<<+>>-[<<+>>-[<<+>>-[<<+>>-[<<[-]>>[-]]]]]]]]]]]<<[>+++++++++++++++++++++++++++++++++++++++++++++.[-]<++++++++++++++++++++++++++++++++++++++++++++++++.[-]>>[.[-]>]<<<[<]>[>]]]>]]<[[-]>>[>]<[-]<<[<]>[.>]]</pre>
+        </article>
+
+        <span class="status">Project in development · Check the repository for its current status</span>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="wrap">
+        <div class="cta">
+          <span class="kicker">04 / Source code</span>
+          <h2>Explore PyBrainfuck on GitHub.</h2>
+          <p>Browse the code, see how it is built, and follow the project’s development.</p>
+          <div class="actions"><a class="btn btn-primary" href="https://github.com/programming12321/Python-in-Brainfuck" target="_blank" rel="noopener noreferrer">Open GitHub ↗</a></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer><div class="wrap"><span>PyBrainfuck — Write once, run Python</span><span>Made for exploring programming.</span></div></footer>
+  <script>
+    document.querySelectorAll('.copy').forEach(button => {
+      button.addEventListener('click', async () => {
+        const original = button.textContent;
+        const textToCopy = button.id === 'copy-bf'
+          ? document.getElementById('bf-code').textContent
+          : button.dataset.copy;
+        try {
+          await navigator.clipboard.writeText(textToCopy);
+          button.textContent = 'Copied!';
+        } catch {
+          button.textContent = 'Could not copy';
+        }
+        setTimeout(() => button.textContent = original, 1400);
+      });
+    });
+  </script>
+</body>
+</html>
