@@ -1,4 +1,4 @@
-# PyBrainfuck
+# PyBrainfuck v1.0.8
 
 PyBrainfuck is a programming language inspired by Brainfuck.
 
@@ -111,11 +111,18 @@ print("Hello World!")
 
 is converted into Brainfuck code that processes the characters and prints them using the `.` instruction.
 
-## Project Status
+## Achievements
 
-PyBrainfuck is currently in development.
-
-More features are planned, including variables and additional `print()` functionality.
+Supports:
+* Double quotes with strings, added in v1.0.0. `print("PyBrainfuck")`
+* Single quotes with strings, added in v1.0.2. `print('PyBrainfuck')`
+* Positive numbers, added in v1.0.1 (only supports 1 digit) `print(1)`
+* Negative numbers, added in v1.0.3 (only supports 1 digit) `print(-1)`
+* Addition, added in v1.0.4  `print(5+4)`
+* Subtraction, added in v1.0.5 `print(9-6)`
+* Multiplication, added in v1.0.6 (only supports 1 digit FOR NOW, update 1.0.9 handles 2 digits) `print(2*3)`
+* Division, added in v1.0.7 (only supports 1 digit FOR NOW, update 1.0.10 handles 2 digits) `print(6/3)`
+* Modulo, added in v1.0.8 `print(8%7)`
 
 ## License
 
