@@ -124,6 +124,12 @@ Supports:
 * Division, added in v1.0.7 (only supports 1 digit FOR NOW, update 1.0.10 handles 2 digits) `print(6/3)`
 * Modulo, added in v1.0.8 `print(8%7)`
 
+## Upcoming updates
+
+* Division update with 2 digits (`print(45/9)`) in v1.0.10.
+* Exponentiation add in v1.0.11.
+* Subtraction update with negative numbers (`print(2-5)`) in v1.1.0.
+
 ## License
 
 This project is open source.
