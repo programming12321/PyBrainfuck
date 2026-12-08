@@ -121,7 +121,7 @@ Supports:
 * Addition, added in v1.0.4  `print(5+4)`
 * Subtraction, added in v1.0.5 `print(9-6)`
 * Multiplication, added in v1.0.6 (handles 2 digits in v1.0.9) `print(4*3)`
-* Division, added in v1.0.7 (only supports 1 digit FOR NOW, update 1.0.10 handles 2 digits) `print(6/3)`
+* Division, added in v1.0.7 (only supports 1 digit) `print(6/3)`
 * Modulo, added in v1.0.8 `print(8%7)`
 
 ## Upcoming updates
